@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>짱아 행운의 스피또 복권</title>
+  <style>
+    body {
+      background-color: #eef2f5;
+      font-family: 'Pretendard', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    /* 스피또 메인 프레임 */
+    .spitto-card {
+      background: #74c080;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 460px;
+      width: 100%;
+      box-sizing: border-box;
+      border: 3px solid #529f5e;
+    }
+
+    /* 상단 바코드 및 가격 정보 */
+    .top-header {
+      background: white;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #333;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    .top-header .serial {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #2d3436;
+    }
+    .top-header .price {
+      font-weight: bold;
+      font-size: 14px;
+      color: #000;
+    }
+
+    /* 배너 영역 */
+    .banner-area {
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 0 0 10px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .main-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e824c;
+      letter-spacing: -1px;
+    }
+    .sub-info {
+      font-size: 10px;
+      color: #555;
+      text-align: right;
+    }
+
+    /* 게임 방법 안내 */
+    .game-rule-text {
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    /* 게임 하단 레이아웃 */
+    .game-board {
+      display: flex;
+      gap: 6px;
+      background: #a2d8a9;
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    /* 1. 왼쪽: 6개 아이콘/금액 격자 */
+    .my-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: white;
+      padding: 4px;
+      border-radius: 8px;
+      border: 2px solid #529f5e;
+    }
+    .scratch-item {
+      position: relative;
+      background: #fdfdfd;
+      border-radius: 6px;
+      height: 68px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #cccccc;
+      box-sizing: border-box;
+    }
+    .scratch-item img {
+      max-width: 90%;
+      max-height: 80%;
+      object-fit: contain;
+    }
+
+    /* 2. 가운데: 행운의 짱아 그림 사진 칸 */
+    .lucky-box {
+      background: white;
+      border-radius: 8px;
+      width: 85px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 6px;
+      box-sizing: border-box;
+      border: 2px solid #529f5e;
+    }
+    .lucky-title {
+      font-size: 10px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 6px;
+    }
+    .lucky-scratch-wrapper {
+      position: relative;
+      width: 100%;
+      height: 108px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fdfdfd;
+      border: 1px dashed #cccccc;
+      box-sizing: border-box;
+    }
+    .lucky-scratch-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* 3. 맨 오른쪽: 긁는 당첨 확인 칸 */
+    .scratch-wrapper {
+      position: relative;
+      width: 115px;
+      height: 144px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #529f5e;
+      background: white;
+    }
+
+    /* 긁었을 때 아래 나타날 멘트 전용 영역 */
+    .scratch-result {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #fff0f3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .win-badge {
+      font-size: 10px;
+      font-weight: bold;
+      color: white;
+      background: #ff4757;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .win-main-text {
+      font-size: 15px;
+      font-weight: 900;
+      color: #d32f2f;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    /* 덮고 있는 은색 캔버스 */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="spitto-card">
+    <!-- 상단 바코드 및 가격 정보 -->
+    <div class="top-header">
+      <span class="serial">2027-03-29</span>
+      <span class="price">1,000 원</span>
+    </div>
+
+    <!-- 타이틀 영역 -->
+    <div class="banner-area">
+      <div class="main-title">꽝 없는 복권</div>
+      <div class="sub-info">
+        제 97 회<br>
+        <b>복권 판매액의 100%가<br>행복에 사용됩니다</b>
+      </div>
+    </div>
+
+    <!-- 게임 방법 안내 문구 (수정완료) -->
+    <div class="game-rule-text">
+      [게임방법] 행운문양과 나의문양이 일치하면 당첨!<br>
+      6개 문양을 긁은 후 행운 문양을 확인하세요.
+    </div>
+
+    <!-- 메인 복권 판 -->
+    <div class="game-board">
+      <!-- 1. 왼쪽: 6개 금액 칸 (먼저 긁는 공간) -->
+      <div class="my-grid">
+        <!-- 1번 공간: 천원 사진 -->
+        <div class="scratch-item">
+          <img src="1000.png" alt="1000원">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+        <!-- 2번 공간: 만원 사진 -->
+        <div class="scratch-item">
+          <img src="10000.png" alt="10000원">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+        <!-- 3번 공간: 1억 수표 사진 -->
+        <div class="scratch-item">
+          <img src="100m.png" alt="1억원 수표">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+        <!-- 4번 공간: 오만원 사진 -->
+        <div class="scratch-item">
+          <img src="50000.png" alt="50000원">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+        <!-- 5번 공간: 오천원 사진 -->
+        <div class="scratch-item">
+          <img src="5000.png" alt="5000원">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+        <!-- 6번 공간: 짱아 그림 사진 -->
+        <div class="scratch-item">
+          <img src="jjangah.png" alt="짱아 그림">
+          <canvas class="scratch-canvas" data-text="PRIZE"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. 가운데: 행운문양 칸 -->
+      <div class="lucky-box">
+        <div class="lucky-title">행운문양</div>
+        <div class="lucky-scratch-wrapper">
+          <img src="jjangah.png" alt="짱아 그림">
+          <canvas class="scratch-canvas" data-text="LUCKY"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. 맨 오른쪽: 당첨 확인 긁기 칸 -->
+      <div class="scratch-wrapper">
+        <!-- 긁었을 때 나오는 멘트 -->
+        <div class="scratch-result">
+          <div class="win-badge">🎉 1등 당첨 🎉</div>
+          <div class="win-main-text">
+            <b>할머니,<br>할아버지<br>당첨!</b> ❤️
+          </div>
+        </div>
+
+        <!-- 은색 긁기 커버 -->
+        <canvas class="scratch-canvas" data-text="당첨확인"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 모든 캔버스에 긁기 기능 적용
+    const canvases = document.querySelectorAll('.scratch-canvas');
+
+    canvases.forEach(canvas => {
+      const ctx = canvas.getContext('2d');
+      let isDrawing = false;
+
+      function initCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        // 은색 긁기 상판
+        ctx.fillStyle = '#b2bec3';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 상판 안내 텍스트
+        const type = canvas.getAttribute('data-text');
+        ctx.fillStyle = '#ffffff';
+
+        if (type === '당첨확인') {
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('당첨 시', canvas.width / 2, canvas.height / 2 - 10);
+          ctx.fillText('긁어주세요', canvas.width / 2, canvas.height / 2 + 8);
+        } else if (type === 'LUCKY') {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('행운', canvas.width / 2, canvas.height / 2 - 6);
+          ctx.fillText('확인', canvas.width / 2, canvas.height / 2 + 8);
+        } else {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('PRIZE', canvas.width / 2, canvas.height / 2 + 3);
+        }
+      }
+
+      setTimeout(initCanvas, 50);
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        let x, y;
+
+        if (e.touches) {
+          x = e.touches[0].clientX - rect.left;
+          y = e.touches[0].clientY - rect.top;
+        } else {
+          x = e.clientX - rect.left;
+          y = e.clientY - rect.top;
+        }
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+      canvas.addEventListener('mousemove', scratch);
+      canvas.addEventListener('mouseup', () => isDrawing = false);
+
+      canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
+      canvas.addEventListener('touchmove', scratch);
+      canvas.addEventListener('touchend', () => isDrawing = false);
+    });
+  </script>
+</body>
+</html>
